@@ -15,9 +15,12 @@ target/
 
 # Frontend
 src/main/dev-bundle/
+src/main/bundles/
 /src/main/webapp/frontend-es*/
 frontend/generated/
+src/main/frontend/generated/
 frontend/index.html
+src/main/frontend/index.html
 .npmrc
 pnpmfile.js
 tsconfig.json
