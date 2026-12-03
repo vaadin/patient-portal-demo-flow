@@ -16,21 +16,21 @@
 package com.vaadin.flow.demo.patientportal.converters;
 
 import com.vaadin.demo.entities.Gender;
-import com.vaadin.flow.templatemodel.ModelEncoder;
 
 /**
  * @author Vaadin Ltd
  *
  */
-public class GenderToStringEncoder implements ModelEncoder<Gender, String> {
+public final class GenderToStringEncoder {
 
-    @Override
-    public String encode(Gender modelValue) {
-        return modelValue.name().toLowerCase();
+    private GenderToStringEncoder() {
     }
 
-    @Override
-    public Gender decode(String presentationValue) {
+    public static String encode(Gender modelValue) {
+        return modelValue == null ? null : modelValue.name().toLowerCase();
+    }
+
+    public static Gender decode(String presentationValue) {
         return Gender.valueOf(presentationValue.toUpperCase());
     }
 

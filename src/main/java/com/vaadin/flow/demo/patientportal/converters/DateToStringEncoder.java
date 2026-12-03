@@ -21,34 +21,33 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Date;
 
-import com.vaadin.flow.templatemodel.ModelEncoder;
-
 /**
  * Encodes between Date-objects and their String-representations in format
  * 'yyyy/MM/dd'.
  *
  * @author Vaadin Ltd
  */
-public class DateToStringEncoder implements ModelEncoder<Date, String> {
+public final class DateToStringEncoder {
 
     public static final String DATE_FORMAT = "MM/dd/yyyy";
-    private static final DateTimeFormatter formatter = DateTimeFormatter
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter
             .ofPattern(DATE_FORMAT);
 
-    @Override
-    public String encode(Date modelValue) {
+    private DateToStringEncoder() {
+    }
+
+    public static String encode(Date modelValue) {
         if (modelValue instanceof java.sql.Date) {
-            return ((java.sql.Date) modelValue).toLocalDate().format(formatter);
+            return ((java.sql.Date) modelValue).toLocalDate().format(FORMATTER);
         }
         return modelValue == null ? null
                 : modelValue.toInstant().atZone(ZoneId.systemDefault())
-                        .format(formatter);
+                        .format(FORMATTER);
     }
 
-    @Override
-    public Date decode(String presentationValue) {
+    public static Date decode(String presentationValue) {
         try {
-            return Date.from(LocalDate.parse(presentationValue, formatter)
+            return Date.from(LocalDate.parse(presentationValue, FORMATTER)
                     .atStartOfDay(ZoneId.systemDefault()).toInstant());
         } catch (DateTimeParseException dateTimeParseException) {
             return null;

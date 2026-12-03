@@ -23,48 +23,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.vaadin.demo.entities.Patient;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.polymertemplate.PolymerTemplate;
-import com.vaadin.flow.demo.patientportal.converters.DateToStringEncoder;
-import com.vaadin.flow.demo.patientportal.converters.GenderToStringEncoder;
-import com.vaadin.flow.demo.patientportal.converters.LongToStringEncoder;
+import com.vaadin.flow.component.littemplate.LitTemplate;
 import com.vaadin.flow.demo.patientportal.service.PatientService;
 import com.vaadin.flow.demo.patientportal.ui.LoginView;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasUrlParameter;
-import com.vaadin.flow.templatemodel.Encode;
-import com.vaadin.flow.templatemodel.Include;
-import com.vaadin.flow.templatemodel.TemplateModel;
 
 /**
- * Superclass for all of the patient-specific {@link PolymerTemplate}-views,
- * that have a {@link Patient} bound in their {@link TemplateModel} and have the
+ * Superclass for all of the patient-specific {@link LitTemplate}-views,
+ * that have a {@link Patient} bound as a JSON property and have the
  * patient's id in their URL.
- * 
+ *
  * @author Vaadin Ltd
  *
  */
-public abstract class AbstractPatientTemplate<M extends AbstractPatientTemplate.PatientTemplateModel>
-        extends PolymerTemplate<M> implements HasUrlParameter<Long> {
+public abstract class AbstractPatientTemplate extends LitTemplate implements HasUrlParameter<Long> {
 
     private Patient patient;
 
     @Autowired
     private transient PatientService patientService;
-
-    public interface PatientTemplateModel extends TemplateModel {
-
-        @Include({ "firstName", "middleName", "lastName", "gender", "birthDate",
-                "ssn", "id", "doctor.firstName", "doctor.lastName",
-                "medicalRecord", "lastVisit", "pictureUrl" })
-        @Encode(value = LongToStringEncoder.class, path = "id")
-        @Encode(value = LongToStringEncoder.class, path = "medicalRecord")
-        @Encode(value = DateToStringEncoder.class, path = "birthDate")
-        @Encode(value = DateToStringEncoder.class, path = "lastVisit")
-        @Encode(value = GenderToStringEncoder.class, path = "gender")
-        void setPatient(Patient patient);
-
-    }
-
 
     @Override
     public void setParameter(BeforeEvent event, Long patientId) {
@@ -80,13 +58,15 @@ public abstract class AbstractPatientTemplate<M extends AbstractPatientTemplate.
             String msg = "Patient with id " + patientId + " was not found.";
             Logger.getLogger(AbstractPatientTemplate.class.getName())
                     .info(msg);
-            event.rerouteToError(IllegalArgumentException.class,msg);
+            event.rerouteToError(IllegalArgumentException.class, msg);
         }
     }
 
     protected void loadPatient(Patient aPatient) {
         patient = aPatient;
-        getModel().setPatient(aPatient);
+
+        getElement().setPropertyBean("patient",
+                PatientViewModel.from(patient));
     }
 
     protected Patient getPatient() {
