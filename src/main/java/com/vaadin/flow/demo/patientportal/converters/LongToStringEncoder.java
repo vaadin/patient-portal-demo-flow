@@ -21,15 +21,18 @@ package com.vaadin.flow.demo.patientportal.converters;
  *
  */
 
-public class LongToStringEncoder {
+public final class LongToStringEncoder {
 
-    public String encode(Long modelValue) {
+    private LongToStringEncoder() {
+    }
+
+    public static String encode(Long modelValue) {
         if (modelValue == null)
             return null;
         return modelValue.toString();
     }
 
-    public Long decode(String presentationValue) {
+    public static Long decode(String presentationValue) {
         if (presentationValue == null)
             return null;
         return Long.parseLong(presentationValue);

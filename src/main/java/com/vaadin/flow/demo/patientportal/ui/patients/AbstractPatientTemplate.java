@@ -24,16 +24,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.vaadin.demo.entities.Patient;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.littemplate.LitTemplate;
-import com.vaadin.flow.demo.patientportal.converters.DateToStringEncoder;
-import com.vaadin.flow.demo.patientportal.converters.GenderToStringEncoder;
-import com.vaadin.flow.demo.patientportal.converters.LongToStringEncoder;
 import com.vaadin.flow.demo.patientportal.service.PatientService;
 import com.vaadin.flow.demo.patientportal.ui.LoginView;
 import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasUrlParameter;
-
-import tools.jackson.databind.node.JsonNodeFactory;
-import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Superclass for all of the patient-specific {@link LitTemplate}-views,
@@ -71,31 +65,8 @@ public abstract class AbstractPatientTemplate extends LitTemplate implements Has
     protected void loadPatient(Patient aPatient) {
         patient = aPatient;
 
-        ObjectNode json = JsonNodeFactory.instance.objectNode();
-        String idStr = new LongToStringEncoder().encode(patient.getId());
-        json.put("id", idStr != null ? idStr : "");
-        json.put("firstName", patient.getFirstName() != null ? patient.getFirstName() : "");
-        json.put("middleName", patient.getMiddleName() != null ? patient.getMiddleName() : "");
-        json.put("lastName", patient.getLastName() != null ? patient.getLastName() : "");
-        String genderStr = patient.getGender() != null ? new GenderToStringEncoder().encode(patient.getGender()) : "";
-        json.put("gender", genderStr != null ? genderStr : "");
-        String birthDateStr = new DateToStringEncoder().encode(patient.getBirthDate());
-        json.put("birthDate", birthDateStr != null ? birthDateStr : "");
-        json.put("ssn", patient.getSsn() != null ? patient.getSsn() : "");
-        String medicalRecordStr = new LongToStringEncoder().encode(patient.getMedicalRecord());
-        json.put("medicalRecord", medicalRecordStr != null ? medicalRecordStr : "");
-        String lastVisitStr = patient.getLastVisit() != null ? new DateToStringEncoder().encode(patient.getLastVisit()) : "";
-        json.put("lastVisit", lastVisitStr != null ? lastVisitStr : "");
-        json.put("pictureUrl", patient.getPictureUrl() != null ? patient.getPictureUrl() : "");
-
-        ObjectNode doctor = JsonNodeFactory.instance.objectNode();
-        if (patient.getDoctor() != null) {
-            doctor.put("firstName", patient.getDoctor().getFirstName() != null ? patient.getDoctor().getFirstName() : "");
-            doctor.put("lastName", patient.getDoctor().getLastName() != null ? patient.getDoctor().getLastName() : "");
-        }
-        json.set("doctor", doctor);
-
-        getElement().setPropertyJson("patient", json);
+        getElement().setPropertyBean("patient",
+                PatientViewModel.from(patient));
     }
 
     protected Patient getPatient() {

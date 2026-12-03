@@ -21,13 +21,16 @@ import com.vaadin.demo.entities.Gender;
  * @author Vaadin Ltd
  *
  */
-public class GenderToStringEncoder {
+public final class GenderToStringEncoder {
 
-    public String encode(Gender modelValue) {
-        return modelValue.name().toLowerCase();
+    private GenderToStringEncoder() {
     }
 
-    public Gender decode(String presentationValue) {
+    public static String encode(Gender modelValue) {
+        return modelValue == null ? null : modelValue.name().toLowerCase();
+    }
+
+    public static Gender decode(String presentationValue) {
         return Gender.valueOf(presentationValue.toUpperCase());
     }
 

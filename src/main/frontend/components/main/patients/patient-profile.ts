@@ -12,7 +12,7 @@ interface Patient {
   medicalRecord?: string;
   lastVisit?: string;
   pictureUrl?: string;
-  doctor?: { firstName?: string; lastName?: string };
+  doctor?: { firstName?: string; lastName?: string } | null;
 }
 
 @customElement('patient-profile')

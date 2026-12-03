@@ -21,13 +21,16 @@ import com.vaadin.demo.entities.AppointmentType;
  * @author Vaadin Ltd
  *
  */
-public class AppointmentTypeToStringEncoder {
+public final class AppointmentTypeToStringEncoder {
 
-    public String encode(AppointmentType modelValue) {
-        return modelValue.name();
+    private AppointmentTypeToStringEncoder() {
     }
 
-    public AppointmentType decode(String presentationValue) {
+    public static String encode(AppointmentType modelValue) {
+        return modelValue == null ? null : modelValue.name();
+    }
+
+    public static AppointmentType decode(String presentationValue) {
         return AppointmentType.valueOf(presentationValue);
     }
 
