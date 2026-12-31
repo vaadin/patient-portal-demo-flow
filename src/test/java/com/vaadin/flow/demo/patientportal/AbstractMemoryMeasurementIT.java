@@ -16,8 +16,10 @@
 package com.vaadin.flow.demo.patientportal;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.LongSummaryStatistics;
+import java.util.Set;
 
 import org.junit.Assert;
 import org.junit.Test;
@@ -78,6 +80,25 @@ public abstract class AbstractMemoryMeasurementIT extends AbstractChromeTest {
                 "The UI instance size is '" + uiSize + "' which is bigger than "
                         + "expected allowed amount :'" + gold + "'.",
                 gold > uiSize);
+    }
+
+    // Reloading the page many times in the same tab makes the memory used by the
+    // browser grow until the tab crashes. Opening every UI in a new tab, and
+    // closing the previous one, lets the browser release the memory. The
+    // 'noopener' feature is needed to get a new renderer process.
+    // Closing the tab does not close the UI on the server, so all UIs are still
+    // counted in the session.
+    @Override
+    protected void open(String... parameters) {
+        Set<String> existingTabs = getDriver().getWindowHandles();
+        executeScript("window.open('about:blank', '_blank', 'noopener')");
+        waitUntil(driver -> driver.getWindowHandles().size() > existingTabs
+                .size());
+        Set<String> newTabs = new HashSet<>(getDriver().getWindowHandles());
+        newTabs.removeAll(existingTabs);
+        getDriver().close();
+        getDriver().switchTo().window(newTabs.iterator().next());
+        super.open(parameters);
     }
 
     private boolean shouldBreakWithAverage(int i, List<Long> sizes) {
